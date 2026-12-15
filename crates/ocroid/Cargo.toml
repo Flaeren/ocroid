@@ -1,0 +1,14 @@
+[package]
+name = "ocroid"
+description = "OCR offline per documenti italiani: rilevamento, lettura e ordine delle righe su ONNX Runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ort = { version = "=2.0.0-rc.15", features = ["download-binaries"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "tiff", "bmp", "webp"] }
+imageproc = { version = "0.27", default-features = false }
+thiserror = "2"

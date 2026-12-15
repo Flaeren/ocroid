@@ -1,0 +1,16 @@
+[package]
+name = "ocroid-cli"
+description = "Riga di comando di OCRoid: immagine in, testo out"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ocroid-cli"
+path = "src/main.rs"
+
+[dependencies]
+ocroid.workspace = true
+serde_json = "1"

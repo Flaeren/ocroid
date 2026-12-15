@@ -1,0 +1,70 @@
+# Builds, tests and packs OCRoid on the three systems. A tag v* also publishes the release, with SHA256SUMS.txt over all
+# the packages and the notes of that version from CHANGELOG.md.
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows }
+          - { os: ubuntu-latest, name: linux }
+          - { os: macos-latest, name: macos }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+      - name: Tests
+        run: cargo test --release --locked --workspace
+      - name: Package
+        run: bash tools/package.sh
+      - name: Read a page with the packed program
+        run: |
+          exe=$(find dist -type f \( -name ocroid-cli -o -name ocroid-cli.exe \) | head -1)
+          "$exe" --version
+          "$exe" tests/page.png | tee read.txt
+          grep -q "perché la città" read.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ocroid-${{ matrix.name }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -q "^version = \"$v\"" Cargo.toml || { echo "Tag $GITHUB_REF_NAME is not the version in Cargo.toml" >&2; exit 1; }
+          (cd release && sha256sum ocroid* > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          awk -v v="$v" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "No section for $v in CHANGELOG.md" >&2; exit 1; }
+          gh release create "$GITHUB_REF_NAME" release/* --title "OCRoid $v" --notes-file notes.md

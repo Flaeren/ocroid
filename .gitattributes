@@ -1,0 +1,7 @@
+* text=auto
+*.sh text eol=lf
+*.onnx binary
+*.png binary
+# checked by SHA-256, or kept as their authors wrote them: no change of line endings
+models/*.txt -text
+licenses/** -text
