@@ -15,7 +15,8 @@ jobs:
       matrix:
         include:
           - { os: windows-latest, name: windows }
-          - { os: ubuntu-latest, name: linux }
+          # the oldest Linux SwapCraft supports: what is built here also starts there
+          - { os: ubuntu-22.04, name: linux }
           - { os: macos-latest, name: macos }
     runs-on: ${{ matrix.os }}
     defaults:
