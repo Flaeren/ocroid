@@ -24,6 +24,12 @@ if [ "$system" = linux ]; then
   # where the program looks for libonnxruntime.so.1: beside itself, then where the package keeps it
   RUSTFLAGS="$RUSTFLAGS -C link-arg=-Wl,-rpath,\$ORIGIN:\$ORIGIN/../share/ocroid"
 fi
+if [ "$system" = macos ]; then
+  # the ready-made ONNX Runtime is built for macOS 13.4, and asks at run time which macOS it is on: the function for that
+  # is in Apple's compiler library, which rustc does not link
+  export MACOSX_DEPLOYMENT_TARGET=13.4
+  RUSTFLAGS="$RUSTFLAGS -C link-arg=$(clang -print-resource-dir)/lib/darwin/libclang_rt.osx.a"
+fi
 "$cargo" build --release --locked -p ocroid-cli --target "$target"
 
 top="dist/$name"

@@ -18,7 +18,7 @@ Everything runs on the processor, with no graphics card. A page takes about 2 se
 
 ## Download
 
-The packages for Windows (x64), Linux (x86-64) and macOS (Apple silicon) are on the [releases page](https://github.com/Flaeren/ocroid/releases), with their SHA-256 in `SHA256SUMS.txt`. Unpack one and run `ocroid-cli`; the models are inside. The Linux one starts on Ubuntu 22.04 or anything as recent. There is no build for Intel Macs: the ready-made ONNX Runtime we build on does not cover them.
+The packages for Windows (x64), Linux (x86-64) and macOS 13.4 or later (Apple silicon) are on the [releases page](https://github.com/Flaeren/ocroid/releases), with their SHA-256 in `SHA256SUMS.txt`. Unpack one and run `ocroid-cli`; the models are inside. The Linux one starts on Ubuntu 22.04 or anything as recent. There is no build for Intel Macs: the ready-made ONNX Runtime we build on does not cover them.
 
 ## Use
 
