@@ -30,6 +30,7 @@ use std::sync::OnceLock;
 use std::time::Instant;
 
 use image::RgbImage;
+use ort::session::builder::GraphOptimizationLevel;
 
 pub use geom::Quad;
 
@@ -156,7 +157,11 @@ pub(crate) fn environment() -> Result<&'static ort::environment::Environment> {
 
 pub(crate) fn session(path: &Path, threads: usize) -> Result<ort::session::Session> {
     let env = environment()?;
+    // Sui processori ARM le ottimizzazioni di ONNX Runtime 1.31.0 rovinano la lettura del modello latino, anche al primo
+    // livello: su 16 pagine sintetiche 5157 caratteri sbagliati su 11917, contro 3 senza. Il tempo resta simile.
+    let level = if cfg!(target_arch = "aarch64") { GraphOptimizationLevel::Disable } else { GraphOptimizationLevel::All };
     let s = ort::session::Session::builder(env)?
+        .with_optimization_level(level)?
         .with_intra_threads(threads)?
         .with_inter_threads(1)?
         .commit_from_file(path)
