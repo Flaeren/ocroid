@@ -18,7 +18,7 @@ Everything runs on the processor, with no graphics card. A page takes about 2 se
 
 ## Download
 
-The packages for Windows (x64), Linux (x86-64) and macOS (Apple silicon) are on the [releases page](https://github.com/Flaeren/ocroid/releases), with their SHA-256 in `SHA256SUMS.txt`. Unpack one and run `ocroid-cli`; the models are inside. There is no build for Intel Macs: the ready-made ONNX Runtime we build on does not cover them.
+The packages for Windows (x64), Linux (x86-64) and macOS (Apple silicon) are on the [releases page](https://github.com/Flaeren/ocroid/releases), with their SHA-256 in `SHA256SUMS.txt`. Unpack one and run `ocroid-cli`; the models are inside. The Linux one starts on Ubuntu 22.04 or anything as recent. There is no build for Intel Macs: the ready-made ONNX Runtime we build on does not cover them.
 
 ## Use
 
@@ -53,6 +53,7 @@ On our 175 test pages (modern Italian documents) it gets 5.7% of the words wrong
 You need Rust 1.95 or later and, for the first build, an internet connection (ONNX Runtime is downloaded ready-made).
 
 ```
+. tools/linux_runtime.sh    # only on Linux older than Ubuntu 24.04
 cargo build --release
 cargo test
 bash tools/package.sh    # the package of this system, in dist/

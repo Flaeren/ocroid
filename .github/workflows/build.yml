@@ -30,7 +30,9 @@ jobs:
           rustup default stable
           rustc --version
       - name: Tests
-        run: cargo test --release --locked --workspace
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then . tools/linux_runtime.sh; fi
+          cargo test --release --locked --workspace
       - name: Package
         run: bash tools/package.sh
       - name: Read a page with the packed program

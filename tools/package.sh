@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds ocroid-cli and packs it with its models and licences into dist/, for the system it runs on:
 #   Windows  ocroid-<ver>-windows-x64-portable.zip    one folder with everything
-#   Linux    ocroid-<ver>-linux-x86_64.tar.gz         bin/, share/doc/ocroid/, share/ocroid/models/
+#   Linux    ocroid-<ver>-linux-x86_64.tar.gz         bin/, share/doc/ocroid/, share/ocroid/ (models/, libonnxruntime.so.1)
 #   macOS    ocroid-cli-<ver>-macos-arm64.zip         one folder with everything (Apple silicon)
 # The shapes are the ones SwapCraft's fetch-engines scripts unpack. Needs Rust and Python; on Windows run it in Git Bash.
 set -euo pipefail
@@ -19,6 +19,11 @@ esac
 here="$(pwd)"; home="${CARGO_HOME:-$HOME/.cargo}"
 if [ "$system" = windows ]; then here=$(cygpath -w "$here"); home=$(cygpath -w "$home"); fi
 export RUSTFLAGS="--remap-path-prefix=$here=ocroid --remap-path-prefix=$home=cargo"
+if [ "$system" = linux ]; then
+  . tools/linux_runtime.sh
+  # where the program looks for libonnxruntime.so.1: beside itself, then where the package keeps it
+  RUSTFLAGS="$RUSTFLAGS -C link-arg=-Wl,-rpath,\$ORIGIN:\$ORIGIN/../share/ocroid"
+fi
 "$cargo" build --release --locked -p ocroid-cli --target "$target"
 
 top="dist/$name"
@@ -31,6 +36,7 @@ fi
 mkdir -p "$bin" "$doc" "$models"
 cp "target/$target/release/$exe" "$bin/"
 cp models/* "$models/"
+if [ "$system" = linux ]; then cp -L "$ORT_LIB_LOCATION/libonnxruntime.so.1" "$top/share/ocroid/"; fi
 cp LICENSE NOTICE README.md "$doc/"
 CARGO="$cargo" "$python" tools/third_party.py "$target" "$doc/THIRD-PARTY-NOTICES.txt"
 if [ "$system" = windows ]; then
